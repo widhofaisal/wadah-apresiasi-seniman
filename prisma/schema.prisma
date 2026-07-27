@@ -1,0 +1,154 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ArticleSource {
+  ORIGINAL
+  IMPORTED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum GalleryType {
+  PHOTO
+  VIDEO
+}
+
+enum MemberGroup {
+  PENGURUS
+  ANGGOTA
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  news        News[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model News {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  excerpt        String
+  content        String
+  coverImage     String?
+  status         ArticleStatus @default(DRAFT)
+  publishedAt    DateTime?
+  categoryId     String
+  category       Category      @relation(fields: [categoryId], references: [id])
+  authorName     String        @default("Admin WAPRES")
+  source         ArticleSource @default(ORIGINAL)
+  sourceUrl      String?
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  description String
+  startAt     DateTime
+  endAt       DateTime?
+  location    String
+  posterImage String?
+  status      EventStatus @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([status, startAt])
+}
+
+model GalleryItem {
+  id        String      @id @default(cuid())
+  type      GalleryType
+  title     String
+  imagePath String?
+  videoUrl  String?
+  caption   String?
+  order     Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([type, order])
+}
+
+model Member {
+  id        String      @id @default(cuid())
+  name      String
+  position  String
+  group     MemberGroup @default(ANGGOTA)
+  photo     String?
+  bio       String?
+  order     Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([group, order])
+}
+
+model Banner {
+  id        String   @id @default(cuid())
+  title     String
+  imagePath String
+  linkUrl   String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, order])
+}
+
+model SiteSettings {
+  id           Int      @id @default(1)
+  siteTitle    String   @default("WAPRES")
+  siteTagline  String   @default("Wadah Apresiasi Seniman")
+  aboutText    String?
+  visionText   String?
+  missionText  String?
+  address      String?
+  phone        String?
+  whatsapp     String?
+  email        String?
+  mapEmbedUrl  String?
+  instagramUrl String?
+  tiktokUrl    String?
+  youtubeUrl   String?
+  facebookUrl  String?
+  updatedAt    DateTime @updatedAt
+}
